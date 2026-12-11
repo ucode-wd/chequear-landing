@@ -116,39 +116,7 @@ import Footer from "../components/Footer.astro";
                 }
             }
         </script>
-        <!-- Schema Data: FAQPage -->
-        <script type="application/ld+json">
-            {
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                "mainEntity": [
-                    {
-                        "@type": "Question",
-                        "name": "¿Cómo saber si un cheque tiene fondos?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Con ChequeAR podés escanear el cheque y nuestra app consulta instantáneamente las bases de datos oficiales del BCRA y ARCA para informarte si existen fondos o si el emisor tiene antecedentes de riesgo crediticio."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "¿Cómo consultar cheques rechazados en Argentina?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Ingresando el número de CUIT o escaneando un cheque en la aplicación ChequeAR, obtendrás al instante el historial completo de cheques rechazados registrados en el Banco Central o Central de Deudores."
-                        }
-                    },
-                    {
-                        "@type": "Question",
-                        "name": "¿Qué implica el análisis de riesgo de cheques?",
-                        "acceptedAnswer": {
-                            "@type": "Answer",
-                            "text": "Consiste en evaluar el historial financiero del emisor cruzando datos oficiales. Esto te ayuda a prevenir fraudes y saber el verdadero riesgo antes de aceptar un pago diferido."
-                        }
-                    }
-                ]
-            }
-        </script>
+        <!-- El schema FAQPage lo genera el componente FAQ con las mismas preguntas visibles -->
     </head>
     <body
         class="antialiased selection:bg-accent selection:text-white overflow-x-hidden bg-white text-primary"

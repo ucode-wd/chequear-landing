@@ -5,71 +5,49 @@ interface Props {
 
 const { nivel } = Astro.props;
 
+// Semáforo de riesgo. Colores de tema claro con contraste AA: texto -800 sobre fondo -50.
 const styles = {
   bajo: {
-    border: 'border-emerald-500/30',
-    glow: 'from-emerald-500/10 via-emerald-400/5 to-transparent',
-    iconBg: 'bg-emerald-500/15',
-    iconColor: 'text-emerald-400',
-    labelColor: 'text-emerald-400',
-    textColor: 'text-emerald-300/80',
-    label: 'Riesgo Bajo',
-    accentLine: 'bg-emerald-500',
-    icon: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z',
+    label: 'Bajo',
+    box: 'border-emerald-200 border-l-emerald-600 bg-emerald-50/70',
+    labelColor: 'text-emerald-800',
+    luz: 0,
     desc: 'Operación generalmente segura. Se recomienda verificación de rutina.'
   },
   medio: {
-    border: 'border-amber-500/30',
-    glow: 'from-amber-500/10 via-amber-400/5 to-transparent',
-    iconBg: 'bg-amber-500/15',
-    iconColor: 'text-amber-400',
-    labelColor: 'text-amber-400',
-    textColor: 'text-amber-300/80',
-    label: 'Riesgo Moderado',
-    accentLine: 'bg-amber-500',
-    icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+    label: 'Moderado',
+    box: 'border-amber-200 border-l-amber-500 bg-amber-50/80',
+    labelColor: 'text-amber-800',
+    luz: 1,
     desc: 'Atención requerida. Existen factores que exigen una revisión detallada.'
   },
   alto: {
-    border: 'border-rose-500/30',
-    glow: 'from-rose-500/12 via-rose-400/5 to-transparent',
-    iconBg: 'bg-rose-500/15',
-    iconColor: 'text-rose-400',
-    labelColor: 'text-rose-400',
-    textColor: 'text-rose-300/80',
-    label: 'Riesgo Crítico',
-    accentLine: 'bg-rose-500',
-    icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z',
+    label: 'Crítico',
+    box: 'border-rose-200 border-l-rose-600 bg-rose-50/80',
+    labelColor: 'text-rose-800',
+    luz: 2,
     desc: 'Alerta de seguridad financiera o legal. Alta probabilidad de rechazo bancario o perjuicio patrimonial.'
   }
 };
 
+const LUCES = ['bg-emerald-600', 'bg-amber-500', 'bg-rose-600'];
+
 const current = styles[nivel] || styles.bajo;
 ---
 
-<div class={`my-8 relative overflow-hidden rounded-2xl border ${current.border} bg-gradient-to-br from-primary/[0.04] to-primary/[0.01] backdrop-blur-xl p-5 md:p-6 shadow-2xl`}>
-  <!-- Glow background -->
-  <div class={`absolute inset-0 bg-gradient-to-br ${current.glow} pointer-events-none`}></div>
-  <!-- Accent side line -->
-  <div class={`absolute left-0 top-4 bottom-4 w-[3px] rounded-full ${current.accentLine} opacity-60`}></div>
-
-  <div class="relative flex items-start gap-4">
-    <!-- Icon -->
-    <div class={`flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-xl ${current.iconBg} ${current.iconColor} shadow-inner`}>
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d={current.icon} />
-      </svg>
-    </div>
-
-    <!-- Content -->
-    <div class="flex-1 min-w-0">
-      <div class={`inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase ${current.labelColor}`}>
-        <span class={`w-1.5 h-1.5 rounded-full ${current.accentLine} animate-pulse`}></span>
-        {current.label}
-      </div>
-      <p class={`mt-2 text-sm leading-relaxed ${current.textColor}`}>
-        <slot>{current.desc}</slot>
-      </p>
-    </div>
+<aside class={`font-sans my-8 rounded-2xl border border-l-4 p-5 md:p-6 ${current.box}`} aria-label={`Nivel de riesgo: ${current.label}`}>
+  <div class="flex flex-wrap items-center gap-3">
+    <!-- Semáforo: se enciende la luz del nivel -->
+    <span class="inline-flex items-center gap-1 rounded-full bg-white px-1.5 py-1 ring-1 ring-black/5" aria-hidden="true">
+      {LUCES.map((color, i) => (
+        <span class={`h-2.5 w-2.5 rounded-full ${i === current.luz ? color : 'bg-primary/10'}`}></span>
+      ))}
+    </span>
+    <span class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-muted">
+      Nivel de riesgo: <span class={`font-bold ${current.labelColor}`}>{current.label}</span>
+    </span>
   </div>
-</div>
+  <div class="mt-3 text-[0.95rem] leading-relaxed text-ink [&>p]:m-0">
+    <slot>{current.desc}</slot>
+  </div>
+</aside>

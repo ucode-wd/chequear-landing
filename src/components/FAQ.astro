@@ -6,6 +6,14 @@ interface FAQItem {
 
 const faqs: FAQItem[] = [
     {
+        question: "¿Puedo saber si un cheque tiene fondos antes de depositarlo?",
+        answer: "No de forma directa: el saldo de una cuenta solo lo conoce el banco. Lo que sí podés saber es quién está detrás del cheque: si el emisor tiene cheques rechazados, si figura con deudas en la Central de Deudores del BCRA y cuál es su situación en ARCA. ChequeAR cruza esas fuentes oficiales en segundos para que decidas si aceptarlo.",
+    },
+    {
+        question: "¿Cómo consulto los cheques rechazados de un CUIT?",
+        answer: "Ingresá el CUIT del emisor o escaneá el cheque en ChequeAR: en segundos ves los cheques rechazados que el BCRA tiene registrados para ese CUIT y su situación en la Central de Deudores. También podés consultarlo gratis en la web del BCRA, una base por vez y resolviendo un captcha en cada consulta.",
+    },
+    {
         question: "¿De dónde obtiene ChequeAR la información?",
         answer: "Consultamos directamente la Central de Deudores y la Central de Cheques Rechazados del Banco Central (BCRA), y el padrón de ARCA (ex AFIP). Son fuentes oficiales en tiempo real.",
     },
@@ -30,7 +38,20 @@ const faqs: FAQItem[] = [
         answer: "Sí. No hay contratos anuales ni permanencia mínima. Cancelás cuando quieras.",
     },
 ];
+
+// El schema sale de las mismas preguntas que se ven en la página (Google exige que coincidan).
+const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+};
 ---
+
+<script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
 
 <section id="faq" class="relative py-24 sm:py-32 w-full">
     <div

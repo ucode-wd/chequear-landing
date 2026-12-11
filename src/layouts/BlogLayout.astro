@@ -5,6 +5,7 @@ import Footer from "../components/Footer.astro";
 import "../styles/global.css";
 import { getCollection } from "astro:content";
 import SchemaInjector from "../components/seo/SchemaInjector.astro";
+import { APP_WEB_URL } from "../data/links";
 
 interface Props {
   title: string;
@@ -23,6 +24,7 @@ interface Props {
   preguntasFrecuentes?: Array<{ pregunta: string; respuesta: string }>;
   author?: string;
   reviewedBy?: string;
+  readingTime?: number;
 }
 
 const {
@@ -39,7 +41,8 @@ const {
   tipoEsquema,
   preguntasFrecuentes,
   author,
-  reviewedBy
+  reviewedBy,
+  readingTime: readingTimeProp
 } = Astro.props;
 
 const canonicalURL = `https://chequearapp.com.ar/blog/${slug}`;
@@ -131,31 +134,23 @@ const categoryLabel =
       ? "Artículo Educativo"
       : "Consulta Práctica";
 
+// Colores de tema claro con contraste AA (texto -800 / fondo -50)
 const categoryColor =
   category === "pilar"
-    ? "bg-primary-vibrant/10 text-primary-vibrant border-primary-vibrant/20"
+    ? "bg-primary-light text-primary-vibrant border-primary-vibrant/25"
     : category === "educativo"
-      ? "bg-blue-500/15 text-blue-600 border-blue-500/20"
-      : "bg-amber-500/15 text-amber-600 border-amber-500/20";
+      ? "bg-sky-50 text-sky-800 border-sky-200"
+      : "bg-amber-50 text-amber-800 border-amber-200";
 
-// Reading time estimate
-const wordsPerMinute = 200;
-const articleText = title + " " + description;
-const wordCount = articleText.split(/\s+/).length + (tocItems.length * 80); // rough estimate
-const readingTime = Math.max(3, Math.ceil(wordCount / wordsPerMinute));
+// Tiempo de lectura: viene calculado del texto real del artículo; si no, estimación mínima
+const readingTime = readingTimeProp ?? Math.max(3, Math.ceil(tocItems.length * 1.2));
 
-// Frontmatter risk data
-const post = allPosts.find(p => p.data.slug === currentSlug);
-const nivelRiesgo = (post?.data as any)?.nivelRiesgo;
-const normativaAplicable = (post?.data as any)?.normativaAplicable;
-const multaEstimada = (post?.data as any)?.multaEstimada;
-
-const riesgoStyles: Record<string, {label:string, color:string, bg:string, dot:string}> = {
-  bajo: { label: 'Bajo', color: 'text-emerald-400', bg: 'bg-emerald-500/10', dot: 'bg-emerald-500' },
-  medio: { label: 'Moderado', color: 'text-amber-400', bg: 'bg-amber-500/10', dot: 'bg-amber-500' },
-  alto: { label: 'Crítico', color: 'text-rose-400', bg: 'bg-rose-500/10', dot: 'bg-rose-500' },
-};
-const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
+const fechaPublicacion = new Date(date).toLocaleDateString("es-AR", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
 ---
 
 <html lang="es">
@@ -196,9 +191,12 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Serif de lectura para el cuerpo de los artículos (solo en el blog) -->
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet" />
   </head>
   <body
-    class="antialiased selection:bg-accent selection:text-primary overflow-x-hidden bg-white text-primary"
+    class="antialiased selection:bg-accent selection:text-white overflow-x-hidden bg-white text-primary"
+    data-blog-page={slug}
   >
     <!-- Reading progress bar -->
     <div id="reading-progress" class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-primary via-primary-vibrant to-accent-brand z-[100] origin-left" style="transform: scaleX(0); transition: transform 0.15s ease-out;"></div>
@@ -215,15 +213,15 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
       <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
         
         <!-- Breadcrumb -->
-        <nav class="flex items-center gap-2 text-sm text-primary/40 mb-10 font-medium" aria-label="Breadcrumb">
+        <nav class="flex items-center gap-2 text-sm text-ink-muted mb-10 font-medium max-w-3xl mx-auto" aria-label="Breadcrumb">
           <a href="/" class="hover:text-primary-vibrant transition-colors duration-300 flex items-center gap-1">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
             Inicio
           </a>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-primary/15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-primary/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
           <a href="/blog" class="hover:text-primary-vibrant transition-colors duration-300">Blog</a>
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-primary/15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
-          <span class="text-primary/50 truncate max-w-[220px]">{title}</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-primary/30" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+          <span class="text-ink-body truncate max-w-[220px]">{title}</span>
         </nav>
 
         <!-- ====== Article Header (Full-width) ====== -->
@@ -231,19 +229,15 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
         <header class="mb-12 max-w-3xl mx-auto text-center flex flex-col items-center" data-aos="fade-up">
           <!-- Category Badge + Date + Reading Time -->
           <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
-            <span class={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold border tracking-wide ${categoryColor}`}>
+            <span class={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border tracking-wide ${categoryColor}`}>
               {categoryLabel}
             </span>
-            <span class="text-primary/15">·</span>
-            <time class="text-sm text-primary/35 font-medium" datetime={date}>
-              {new Date(date).toLocaleDateString("es-AR", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
+            <span class="text-primary/30" aria-hidden="true">·</span>
+            <time class="text-sm text-ink-muted font-medium" datetime={date}>
+              {fechaPublicacion}
             </time>
-            <span class="text-primary/15">·</span>
-            <span class="text-sm text-primary/35 font-medium flex items-center gap-1.5">
+            <span class="text-primary/30" aria-hidden="true">·</span>
+            <span class="text-sm text-ink-muted font-medium flex items-center gap-1.5">
               <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
               {readingTime} min de lectura
             </span>
@@ -255,34 +249,20 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
           </h1>
 
           <!-- Description -->
-          <p class="mt-5 text-lg text-primary/50 leading-relaxed max-w-2xl font-light mx-auto">
+          <p class="mt-5 font-reading text-lg sm:text-xl text-ink-muted leading-relaxed max-w-2xl mx-auto">
             {description}
           </p>
         </header>
 
         <!-- ====== Single-column Article ====== -->
-        <div class="max-w-4xl mx-auto">
+        <div class="max-w-3xl mx-auto">
 
           <!-- ====== Article Content ====== -->
           <article id="article-content">
 
             <!-- Article Content -->
-            <div class="prose prose-invert prose-lg max-w-none
-              [&>h2]:text-2xl md:[&>h2]:text-[1.7rem] [&>h2]:font-bold [&>h2]:text-primary [&>h2]:mt-14 [&>h2]:mb-6 [&>h2]:pb-3 [&>h2]:border-b [&>h2]:border-primary/[0.06] [&>h2]:leading-tight
-              [&>h3]:text-xl md:[&>h3]:text-[1.35rem] [&>h3]:font-semibold [&>h3]:text-primary/90 [&>h3]:mt-10 [&>h3]:mb-5
-              [&>p]:text-primary/65 [&>p]:leading-[1.85] [&>p]:mb-6 [&>p]:tracking-[0.01em]
-              [&>ul]:text-primary/65 [&>ul]:space-y-2.5 [&>ul]:mb-7 [&>ul]:ml-1 [&>ul>li]:marker:text-accent/60
-              [&>ol]:text-primary/65 [&>ol]:space-y-2.5 [&>ol]:mb-7 [&>ol]:ml-1 [&>ol>li]:marker:text-accent/60 [&>ol>li]:marker:font-semibold
-              [&>li]:text-primary/65 [&>li]:leading-relaxed
-              [&>blockquote]:border-l-[3px] [&>blockquote]:border-accent/40 [&>blockquote]:bg-gradient-to-r [&>blockquote]:from-accent/[0.04] [&>blockquote]:to-transparent [&>blockquote]:rounded-r-xl [&>blockquote]:py-4 [&>blockquote]:px-6 [&>blockquote]:my-8 [&>blockquote]:italic [&>blockquote]:text-primary/70
-              [&>strong]:text-primary [&>strong]:font-semibold
-              [&>a]:text-accent [&>a]:font-medium [&>a]:underline [&>a]:underline-offset-4 [&>a]:decoration-accent/30 hover:[&>a]:decoration-accent [&>a]:transition-colors
-              [&_strong]:text-primary [&_strong]:font-semibold
-              [&_a]:text-accent [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-4 [&_a]:decoration-accent/30 hover:[&_a]:decoration-accent [&_a]:transition-colors
-              [&>img]:rounded-2xl [&>img]:border [&>img]:border-primary/[0.06] [&>img]:shadow-2xl [&>img]:my-10
-              [&>pre]:rounded-xl [&>pre]:border [&>pre]:border-primary/[0.06] [&>pre]:shadow-2xl [&>pre]:my-8 [&>pre]:p-5
-              [&>code]:bg-primary/[0.06] [&>code]:rounded-md [&>code]:px-1.5 [&>code]:py-0.5 [&>code]:text-accent/80 [&>code]:text-[0.9em]"
-            >
+            <!-- Tipografía del cuerpo: .article-body en src/styles/global.css -->
+            <div class="article-body">
               <slot />
             </div>
 
@@ -300,19 +280,19 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
 
                 <div class="space-y-3">
                   {preguntasFrecuentes.map((faq, index) => (
-                    <div class="faq-item rounded-xl border border-primary/[0.06] bg-primary/[0.02] overflow-hidden transition-colors hover:border-primary/[0.1]">
+                    <div class="faq-item rounded-xl border border-rule bg-white overflow-hidden transition-colors hover:border-primary-vibrant/25">
                       <button
-                        class="faq-trigger w-full flex items-center justify-between text-left p-5 text-sm font-semibold text-primary/80 hover:text-primary transition-colors cursor-pointer"
+                        class="faq-trigger w-full flex items-center justify-between text-left p-5 text-[0.95rem] font-semibold text-ink hover:text-primary-vibrant transition-colors cursor-pointer"
                         data-faq-index={index}
                         aria-expanded="false"
                       >
                         <span class="pr-4">{faq.pregunta}</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="faq-chevron h-4 w-4 flex-shrink-0 text-primary/30 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="faq-chevron h-4 w-4 flex-shrink-0 text-ink-muted transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
                       </button>
                       <div class="faq-answer" data-faq-answer={index}>
                         <div>
                           <div class="px-5 pb-5 pt-0">
-                            <p class="text-sm text-primary/50 leading-relaxed">{faq.respuesta}</p>
+                            <p class="text-[0.95rem] text-ink-body leading-relaxed">{faq.respuesta}</p>
                           </div>
                         </div>
                       </div>
@@ -326,10 +306,10 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
 
             <!-- ====== Share Section ====== -->
             <div class="mt-14 mb-2" data-aos="fade-up">
-              <div class="rounded-2xl border border-primary/[0.07] bg-primary/[0.02] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6">
+              <div class="rounded-2xl border border-rule bg-primary-light/60 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6">
                 <div class="flex-1 min-w-0">
-                  <p class="text-[11px] font-semibold tracking-widest text-accent/60 uppercase mb-1">Compartir</p>
-                  <p class="text-sm text-primary/40 leading-relaxed">¿Te resultó útil? Compartilo con quien lo necesite.</p>
+                  <p class="text-[11px] font-bold tracking-widest text-accent uppercase mb-1">Compartir</p>
+                  <p class="text-sm text-ink-body leading-relaxed">¿Te resultó útil? Compartilo con quien lo necesite.</p>
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                   <!-- WhatsApp -->
@@ -339,7 +319,7 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Compartir en WhatsApp"
-                    class="share-btn group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/[0.04] border border-primary/[0.08] hover:border-[#25D366]/40 hover:bg-[#25D366]/10 transition-all duration-300 text-primary/50 hover:text-[#25D366]"
+                    class="share-btn group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-rule hover:border-[#25D366]/50 hover:bg-[#25D366]/10 transition-all duration-300 text-ink-body hover:text-[#128C7E]"
                   >
                     <svg class="h-4 w-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
@@ -353,7 +333,7 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Compartir en X"
-                    class="share-btn group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/[0.04] border border-primary/[0.08] hover:border-primary/25 hover:bg-primary/[0.08] transition-all duration-300 text-primary/50 hover:text-primary"
+                    class="share-btn group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-rule hover:border-primary/30 hover:bg-primary/[0.04] transition-all duration-300 text-ink-body hover:text-ink"
                   >
                     <svg class="h-4 w-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.736-8.858L1.254 2.25H8.08l4.259 5.629L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77z"/>
@@ -367,7 +347,7 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Compartir en LinkedIn"
-                    class="share-btn group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary/[0.04] border border-primary/[0.08] hover:border-[#0A66C2]/40 hover:bg-[#0A66C2]/10 transition-all duration-300 text-primary/50 hover:text-[#0A66C2]"
+                    class="share-btn group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-rule hover:border-[#0A66C2]/40 hover:bg-[#0A66C2]/10 transition-all duration-300 text-ink-body hover:text-[#0A66C2]"
                   >
                     <svg class="h-4 w-4 flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
@@ -378,7 +358,7 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
                   <button
                     id="share-copy"
                     aria-label="Copiar enlace"
-                    class="group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent/10 border border-accent/20 hover:bg-accent/20 hover:border-accent/40 transition-all duration-300 text-accent/70 hover:text-accent cursor-pointer"
+                    class="group flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent-brand/10 border border-accent-brand/30 hover:bg-accent-brand/20 hover:border-accent-brand/50 transition-all duration-300 text-accent cursor-pointer"
                   >
                     <svg id="share-copy-icon" class="h-4 w-4 flex-shrink-0 transition-all duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
@@ -393,23 +373,23 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
             {relatedLinks.length > 0 && (
               <div class="mt-16">
                 <h2 class="text-lg font-bold text-primary mb-6 flex items-center gap-2.5">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>
                   Artículos relacionados
                 </h2>
-                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+                <div class="grid gap-4 sm:grid-cols-2">
                   {relatedLinks.map((post) => (
                     <a
                       href={`/blog/${post.data.slug}`}
-                      class="group relative p-5 rounded-xl bg-primary/[0.02] border border-primary/[0.06] hover:border-primary-vibrant/20 hover:bg-primary-light/60 transition-all duration-300"
+                      class="group relative flex flex-col p-5 rounded-xl bg-white border border-rule shadow-[0_1px_2px_rgba(25,44,95,0.04)] hover:border-primary-vibrant/30 hover:shadow-md hover:shadow-primary/5 transition-all duration-300"
                     >
-                      <span class="text-sm font-semibold text-primary/80 group-hover:text-primary-vibrant transition-colors duration-300 block leading-snug">
+                      <span class="text-[0.95rem] font-semibold text-ink group-hover:text-primary-vibrant transition-colors duration-300 block leading-snug">
                         {post.data.title}
                       </span>
-                      <p class="text-xs text-primary/30 mt-2.5 line-clamp-2 leading-relaxed">
+                      <p class="text-[13px] text-ink-muted mt-2.5 line-clamp-2 leading-relaxed flex-1">
                         {post.data.description}
                       </p>
-                      <div class="mt-3 flex items-center gap-1.5 text-primary-vibrant/50 group-hover:text-primary-vibrant transition-colors">
-                        <span class="text-[11px] font-medium">Leer más</span>
+                      <div class="mt-3 flex items-center gap-1.5 text-primary-vibrant transition-colors">
+                        <span class="text-xs font-semibold">Leer más</span>
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                       </div>
                     </a>
@@ -421,6 +401,37 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
         </div>
       </div>
     </main>
+
+    <!-- CTA fijo en móvil: en el celular el header no muestra botones -->
+    <div
+      id="sticky-cta"
+      class="fixed inset-x-0 bottom-0 z-40 md:hidden translate-y-full opacity-0 transition-all duration-300"
+      aria-hidden="true"
+      inert
+    >
+      <div class="mx-3 mb-3 flex items-center gap-3 rounded-2xl border border-primary/10 bg-white/95 px-4 py-3 shadow-[0_10px_40px_-10px_rgba(25,44,95,0.35)] backdrop-blur-xl">
+        <p class="flex-1 text-sm leading-snug text-ink-body">
+          <strong class="font-semibold text-primary">¿Te dieron un cheque?</strong>
+          Revisá quién lo firma.
+        </p>
+        <a
+          href={APP_WEB_URL}
+          data-cta="sticky_movil"
+          data-cta-adaptativo
+          class="shrink-0 inline-flex h-10 items-center justify-center rounded-full bg-primary-vibrant px-4 text-sm font-semibold text-white shadow-sm"
+        >
+          Probar gratis
+        </a>
+        <button
+          type="button"
+          id="sticky-cta-close"
+          aria-label="Cerrar"
+          class="shrink-0 -mr-1 flex h-8 w-8 items-center justify-center rounded-full text-ink-muted hover:bg-primary/5 hover:text-ink"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+    </div>
 
     <Footer />
 
@@ -586,7 +597,10 @@ const riesgoStyle = nivelRiesgo ? riesgoStyles[nivelRiesgo] : null;
 
     <script>
       import { inject } from '@vercel/analytics';
+      import { initBlogTracking, initStickyCta } from '../scripts/blogTracker';
       inject();
+      initBlogTracking(document.body.dataset.blogPage || 'articulo');
+      initStickyCta();
     </script>
   </body>
 </html>

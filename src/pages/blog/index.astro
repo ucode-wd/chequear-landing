@@ -19,8 +19,8 @@ const categories = [
 
 const categoryColor: Record<string, string> = {
   pilar: "bg-accent/15 text-accent border-accent/20",
-  educativo: "bg-blue-500/15 text-blue-400 border-blue-500/20",
-  "long-tail": "bg-amber-500/15 text-amber-400 border-amber-500/20",
+  educativo: "bg-sky-50 text-sky-800 border-sky-200",
+  "long-tail": "bg-amber-50 text-amber-800 border-amber-200",
 };
 
 const categoryLabel: Record<string, string> = {
@@ -29,11 +29,11 @@ const categoryLabel: Record<string, string> = {
   "long-tail": "Consulta Práctica",
 };
 
-// Cluster labels
+// Colores de tema claro con contraste AA (texto -800 / fondo -50)
 const riskColor: Record<string, string> = {
-  alto: "bg-rose-500/10 text-rose-400 border-rose-500/20",
-  medio: "bg-amber-500/10 text-amber-400 border-amber-500/20",
-  bajo: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+  alto: "bg-rose-50 text-rose-800 border-rose-200",
+  medio: "bg-amber-50 text-amber-800 border-amber-200",
+  bajo: "bg-emerald-50 text-emerald-800 border-emerald-200",
 };
 
 const riskLabel: Record<string, string> = {
@@ -67,9 +67,10 @@ const riskLabel: Record<string, string> = {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&display=swap" rel="stylesheet" />
   </head>
   <body
-    class="antialiased selection:bg-accent selection:text-primary overflow-x-hidden bg-white text-primary"
+    class="antialiased selection:bg-accent selection:text-white overflow-x-hidden bg-white text-primary"
   >
     <div
       class="fixed inset-0 pointer-events-none -z-50 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary-vibrant/8 via-primary-light/40 to-white"
@@ -90,7 +91,7 @@ const riskLabel: Record<string, string> = {
           <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-primary mb-5 tracking-tight leading-[1.1]">
             Todo sobre <span class="bg-gradient-to-r from-primary-vibrant to-accent bg-clip-text text-transparent">Cheques</span> en Argentina
           </h1>
-          <p class="text-lg text-primary/40 max-w-2xl mx-auto leading-relaxed font-light mb-8">
+          <p class="text-lg text-ink-muted max-w-2xl mx-auto leading-relaxed mb-8">
             Guías completas, verificadas y actualizadas con la normativa vigente del BCRA y la Ley de Cheques 24.452.
           </p>
 
@@ -98,19 +99,22 @@ const riskLabel: Record<string, string> = {
           <div class="flex flex-col items-center justify-center gap-3 sm:flex-row flex-wrap max-w-3xl mx-auto mb-6">
             <a
               href="https://app.chequearapp.com.ar"
+              data-cta="indice_web"
               class="flex h-11 items-center justify-center rounded-full bg-primary-vibrant px-6 text-sm font-semibold text-white shadow-md hover:shadow-lg hover:bg-primary-vibrant/90 transition-all duration-300 w-full sm:w-auto"
             >
               Usar en la Web (Gratis)
             </a>
             <a
-              href="https://play.google.com/store/apps/details?id=com.ucode.chequear&hl=es_AR&pli=1"
-              class="flex h-11 items-center justify-center rounded-full border border-primary/10 hover:border-primary-vibrant/30 bg-primary/[0.02] hover:bg-primary/[0.05] px-6 text-sm font-medium text-primary/80 transition-all duration-300 w-full sm:w-auto"
+              href="https://play.google.com/store/apps/details?id=com.ucode.chequear&hl=es_AR"
+              data-cta="indice_android"
+              class="flex h-11 items-center justify-center rounded-full border border-primary/10 hover:border-primary-vibrant/30 bg-white hover:bg-primary/[0.04] px-6 text-sm font-medium text-ink transition-all duration-300 w-full sm:w-auto"
             >
               Descargar para Android
             </a>
             <a
-              href="https://apps.apple.com/ar/app/chequear-verific%C3%A1-cheques/id6756928345?l=en-GB"
-              class="flex h-11 items-center justify-center rounded-full border border-primary/10 hover:border-primary-vibrant/30 bg-primary/[0.02] hover:bg-primary/[0.05] px-6 text-sm font-medium text-primary/80 transition-all duration-300 w-full sm:w-auto"
+              href="https://apps.apple.com/ar/app/chequear-verific%C3%A1-cheques/id6756928345"
+              data-cta="indice_ios"
+              class="flex h-11 items-center justify-center rounded-full border border-primary/10 hover:border-primary-vibrant/30 bg-white hover:bg-primary/[0.04] px-6 text-sm font-medium text-ink transition-all duration-300 w-full sm:w-auto"
             >
               Descargar para iOS
             </a>
@@ -131,7 +135,7 @@ const riskLabel: Record<string, string> = {
             return (
               <a
                 href={`/blog/${post.data.slug}`}
-                class="group relative flex flex-col p-6 rounded-2xl bg-primary/[0.02] border border-primary/[0.06] hover:border-primary-vibrant/25 hover:bg-primary-light/60 transition-all duration-300 overflow-hidden shadow-sm hover:shadow-md hover:shadow-primary-vibrant/5"
+                class="group relative flex flex-col p-6 rounded-2xl bg-white border border-rule hover:border-primary-vibrant/30 transition-all duration-300 overflow-hidden shadow-[0_1px_2px_rgba(25,44,95,0.05)] hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5"
                 data-aos="fade-up"
                 data-aos-delay={Math.min(index * 60, 300)}
               >
@@ -141,38 +145,38 @@ const riskLabel: Record<string, string> = {
                 <!-- Risk badge + date -->
                 <div class="flex items-center justify-between mb-4">
                   {nivel ? (
-                    <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold border tracking-wide ${riskColor[nivel]}`}>
+                    <span class={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border tracking-wide ${riskColor[nivel]}`}>
                       <span class="w-1.5 h-1.5 rounded-full bg-current opacity-70"></span>
                       {riskLabel[nivel]}
                     </span>
                   ) : (
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-semibold border bg-accent-brand/12 text-accent border-accent-brand/30">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border bg-accent-brand/12 text-accent border-accent-brand/30">
                       Guía Pilar
                     </span>
                   )}
-                  <time class="text-[10px] text-primary/20 font-medium" datetime={fecha.toISOString()}>
+                  <time class="text-xs text-ink-muted font-medium" datetime={fecha.toISOString()}>
                     {formattedDate}
                   </time>
                 </div>
 
                 <!-- Title -->
-                <h2 class="text-[0.95rem] font-bold text-primary/85 group-hover:text-primary-vibrant transition-colors duration-300 mb-3 line-clamp-2 leading-snug flex-1">
+                <h2 class="text-base font-bold text-ink group-hover:text-primary-vibrant transition-colors duration-300 mb-3 line-clamp-3 leading-snug">
                   {post.data.title}
                 </h2>
 
                 <!-- Description -->
-                <p class="text-[13px] text-primary/35 line-clamp-3 leading-relaxed mb-5">
+                <p class="font-reading text-[0.95rem] text-ink-muted line-clamp-3 leading-relaxed mb-5 flex-1">
                   {post.data.description}
                 </p>
 
                 <!-- Footer row -->
-                <div class="pt-4 border-t border-primary/[0.04] flex items-center justify-between">
+                <div class="pt-4 border-t border-rule flex items-center justify-between">
                   {post.data.author && (
-                    <span class="text-[11px] text-primary/20 font-medium truncate max-w-[60%]">
+                    <span class="text-xs text-ink-muted font-medium truncate max-w-[60%]">
                       {post.data.author}
                     </span>
                   )}
-                  <span class="flex items-center gap-1 text-primary-vibrant/50 group-hover:text-primary-vibrant transition-colors text-[11px] font-medium ml-auto">
+                  <span class="flex items-center gap-1 text-primary-vibrant transition-colors text-xs font-semibold ml-auto">
                     Leer guía
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
                   </span>
@@ -193,7 +197,9 @@ const riskLabel: Record<string, string> = {
     </script>
     <script>
       import { inject } from '@vercel/analytics';
+      import { initBlogTracking } from '../../scripts/blogTracker';
       inject();
+      initBlogTracking('indice');
     </script>
   </body>
 </html>

@@ -36,6 +36,13 @@
 
   /* Radius */
   --radius: 0.75rem;
+
+  /* ── Tinta para lectura (tema claro, contraste AA/AAA sobre blanco) ── */
+  --ink:       oklch(0.23 0.09 263);  /* = primary: títulos                        */
+  --ink-body:  oklch(0.33 0.045 263); /* texto de los artículos (~10:1)            */
+  --ink-muted: oklch(0.47 0.03 263);  /* metadatos y textos secundarios (~6:1)     */
+  --rule:      oklch(0.91 0.012 263); /* separadores y bordes suaves               */
+  --reading-font: "Source Serif 4", Georgia, "Times New Roman", serif;
 }
 
 .dark {
@@ -61,6 +68,12 @@
   --font-mono: "Geist Mono", monospace;
   --font-display: "Sora", "Inter", system-ui, sans-serif;
   --font-body: "Sora", "Inter", system-ui, sans-serif;
+  --font-reading: var(--reading-font);
+
+  --color-ink:       var(--ink);
+  --color-ink-body:  var(--ink-body);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule:      var(--rule);
 
   --color-background: var(--bg);
   --color-foreground: var(--fg);
@@ -233,7 +246,8 @@
   transform: scale(1.4);
 }
 
-/* Fix CSS for webkit autofill to keep the dark glass aesthetic */
+/* Autocompletado del navegador: texto oscuro sobre el fondo claro de los inputs
+   (antes era blanco, heredado del diseño oscuro, y el texto quedaba invisible) */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
@@ -243,8 +257,8 @@ textarea:-webkit-autofill:focus,
 select:-webkit-autofill,
 select:-webkit-autofill:hover,
 select:-webkit-autofill:focus {
-  -webkit-text-fill-color: white !important;
-  -webkit-box-shadow: 0 0 0px 1000px rgba(255, 255, 255, 0.05) inset !important;
+  -webkit-text-fill-color: var(--fg) !important;
+  -webkit-box-shadow: 0 0 0px 1000px var(--primary-light) inset !important;
   transition: background-color 5000s ease-in-out 0s;
   background-color: transparent !important;
 }
@@ -276,4 +290,183 @@ html.ab-variant-b .ab-flex-b {
 
 html.ab-variant-b .ab-inline-b {
   display: inline-flex !important;
+}
+/* =========================================================
+   Blog — cuerpo de los artículos
+   Dirección: guía financiera editorial. Títulos en Sora (marca),
+   texto de lectura en serif, tinta sólida en vez de opacidades,
+   listas y tablas legibles. Va en @layer components para que las
+   utilidades de Tailwind de cada componente puedan sobrescribirlo.
+   ========================================================= */
+@layer components {
+  .article-body {
+    font-family: var(--reading-font);
+    font-optical-sizing: auto;
+    font-size: 1.125rem;
+    line-height: 1.75;
+    color: var(--ink-body);
+  }
+
+  @media (min-width: 768px) {
+    .article-body {
+      font-size: 1.1875rem;
+    }
+  }
+
+  .article-body > p {
+    margin: 0 0 1.35em;
+  }
+
+  /* Primer párrafo: bajada más grande, como en una nota editorial */
+  .article-body > p:first-of-type {
+    font-size: 1.06em;
+    line-height: 1.65;
+    color: var(--ink);
+  }
+
+  .article-body > h2 {
+    font-family: var(--font-sans);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin: 3rem 0 1.1rem;
+    scroll-margin-top: 6rem;
+  }
+
+  .article-body > h3 {
+    font-family: var(--font-sans);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+    margin: 2.25rem 0 0.75rem;
+    scroll-margin-top: 6rem;
+  }
+
+  @media (min-width: 768px) {
+    .article-body > h2 { font-size: 1.75rem; }
+    .article-body > h3 { font-size: 1.3rem; }
+  }
+
+  .article-body strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .article-body :is(p, li, td, blockquote) a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in oklch, var(--accent) 40%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.2s ease;
+  }
+
+  .article-body :is(p, li, td, blockquote) a:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  /* Listas: preflight les quita viñetas y números; acá vuelven */
+  .article-body > :is(ul, ol) {
+    margin: 0 0 1.5em;
+    padding-left: 1.5em;
+  }
+
+  .article-body > ul { list-style: disc; }
+  .article-body > ol { list-style: decimal; }
+
+  .article-body > :is(ul, ol) > li {
+    margin: 0.5em 0;
+    padding-left: 0.3em;
+  }
+
+  .article-body > ul > li::marker {
+    color: var(--accent-brand);
+    font-size: 1.1em;
+  }
+
+  .article-body > ol > li::marker {
+    color: var(--accent);
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 0.9em;
+  }
+
+  .article-body > hr {
+    border: 0;
+    height: 1px;
+    background: var(--rule);
+    margin: 3rem 0 0;
+  }
+
+  .article-body > blockquote {
+    margin: 2rem 0;
+    padding: 0.35rem 0 0.35rem 1.25rem;
+    border-left: 3px solid var(--accent-brand);
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  .article-body > blockquote > p {
+    margin: 0;
+  }
+
+  .article-body :not(pre) > code {
+    font-size: 0.85em;
+    padding: 0.12em 0.4em;
+    border-radius: 0.35em;
+    background: var(--primary-light);
+    color: var(--ink);
+  }
+
+  .article-body > img,
+  .article-body > p > img {
+    border-radius: 1rem;
+    border: 1px solid var(--rule);
+    margin: 2.5rem 0;
+  }
+
+  /* Tablas: el plugin remark-table-scroll las envuelve en .table-scroll */
+  .article-body .table-scroll {
+    margin: 2rem 0 2.25rem;
+    overflow-x: auto;
+    border: 1px solid var(--rule);
+    border-radius: 0.875rem;
+    background: white;
+  }
+
+  .article-body .table-scroll table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .article-body .table-scroll th {
+    background: var(--primary-light);
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.8rem 1rem;
+    white-space: nowrap;
+  }
+
+  .article-body .table-scroll td {
+    padding: 0.8rem 1rem;
+    color: var(--ink-body);
+    border-top: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  .article-body .table-scroll tbody tr:nth-child(even) td {
+    background: oklch(0.985 0.004 263);
+  }
 }

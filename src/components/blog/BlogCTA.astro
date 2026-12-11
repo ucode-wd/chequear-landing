@@ -1,0 +1,72 @@
+---
+// CTA dentro del artículo. Lo inserta el plugin src/plugins/remark-blog-ctas.mjs
+// después de la introducción ("intro") y a mitad del artículo ("medio").
+// El texto depende del clúster del artículo, para que hable del problema que el lector está leyendo.
+import { getCollection } from "astro:content";
+import { APP_WEB_URL } from "../../data/links";
+
+interface Props {
+    posicion: "intro" | "medio";
+}
+
+const { posicion } = Astro.props;
+
+const slug = Astro.url.pathname.replace(/\/$/, "").split("/").pop();
+const posts = await getCollection("blog");
+const cluster = posts.find((p) => p.data.slug === slug)?.data.cluster ?? "verificar-cheque";
+
+const INTRO: Record<string, { titulo: string; texto: string }> = {
+    "consulta-emisor": {
+        titulo: "¿Tenés el CUIT del emisor a mano?",
+        texto: "En ChequeAR ves en segundos sus cheques rechazados, su situación en la Central de Deudores del BCRA y sus datos en ARCA, sin captchas ni consultas separadas.",
+    },
+    "cheque-sin-fondos": {
+        titulo: "¿Te preocupa que el cheque rebote?",
+        texto: "Nadie puede ver el saldo de otra cuenta, pero sí el historial de quien firma: rechazos, deudas en el BCRA y situación en ARCA. ChequeAR lo cruza en segundos.",
+    },
+    "cheque-rechazado": {
+        titulo: "¿El emisor ya tiene cheques rechazados?",
+        texto: "Ingresá su CUIT o escaneá el cheque en ChequeAR y mirá en segundos sus rechazos informados al BCRA y su situación en la Central de Deudores.",
+    },
+    "riesgo-cheques": {
+        titulo: "Antes de aceptar un cheque, mirá quién lo firma",
+        texto: "ChequeAR cruza la Central de Deudores y los cheques rechazados del BCRA con el padrón de ARCA, y te muestra el riesgo del emisor en segundos.",
+    },
+    "verificar-cheque": {
+        titulo: "¿Te dieron un cheque?",
+        texto: "Antes de aceptarlo o depositarlo, revisá al emisor: cheques rechazados, deudas en el BCRA y situación en ARCA, en segundos.",
+    },
+    "cheque-pago-diferido": {
+        titulo: "¿Te pagan con cheque diferido o ECHEQ?",
+        texto: "Cuanto más largo el plazo, más importa quién lo firma. Revisá en segundos los rechazos y la deuda del emisor en el BCRA antes de aceptarlo.",
+    },
+};
+
+const MEDIO = {
+    titulo: "Hacé esta verificación en segundos",
+    texto: "Escaneá el cheque, subí el ECHEQ o ingresá el CUIT: ChequeAR consulta el BCRA y ARCA y te muestra el riesgo del emisor.",
+};
+
+const { titulo, texto } = posicion === "intro" ? (INTRO[cluster] ?? INTRO["verificar-cheque"]) : MEDIO;
+---
+
+<aside
+    class="font-sans my-10 flex flex-col gap-4 rounded-2xl border border-primary-vibrant/15 bg-gradient-to-br from-primary-vibrant/[0.06] via-primary-light to-accent-brand/[0.06] p-5 sm:flex-row sm:items-center sm:gap-6 md:p-6"
+    data-blog-cta={posicion}
+>
+    <div class="flex-1">
+        <p class="text-base font-semibold leading-snug text-ink">{titulo}</p>
+        <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">{texto}</p>
+    </div>
+    <a
+        href={APP_WEB_URL}
+        data-cta={posicion}
+        data-cta-adaptativo
+        class="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-primary-vibrant px-6 py-3 text-sm font-semibold !text-white !no-underline shadow-[0_4px_20px_-4px_rgba(25,44,95,0.45)] transition-all duration-300 hover:bg-primary-vibrant/90 hover:shadow-[0_8px_30px_-4px_rgba(25,44,95,0.55)]"
+    >
+        Verificar un cheque gratis
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+        </svg>
+    </a>
+</aside>

@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import BlogLayout from "../../layouts/BlogLayout.astro";
+import BlogCTA from "../../components/blog/BlogCTA.astro";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -12,6 +13,11 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+
+// Tiempo de lectura real: palabras del cuerpo (sin imports ni etiquetas) a ~220 por minuto
+const texto = (post.body ?? "").replace(/^import .*$/gm, " ").replace(/<[^>]*>/g, " ");
+const palabras = texto.split(/\s+/).filter(Boolean).length;
+const readingTime = Math.max(3, Math.round(palabras / 220));
 ---
 
 <BlogLayout
@@ -29,6 +35,7 @@ const { Content, headings } = await render(post);
   preguntasFrecuentes={post.data.preguntasFrecuentes}
   author={post.data.author}
   reviewedBy={post.data.reviewedBy}
+  readingTime={readingTime}
 >
-  <Content />
+  <Content components={{ BlogCTA }} />
 </BlogLayout>

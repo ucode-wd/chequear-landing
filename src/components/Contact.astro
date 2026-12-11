@@ -1,5 +1,7 @@
 ---
+import { whatsappUrl } from "../data/links";
 
+const whatsappVentas = whatsappUrl("Hola, quiero consultar por los planes de ChequeAR para mi empresa.");
 ---
 
 <section id="contacto" class="relative w-full py-24 sm:py-32">
@@ -96,13 +98,22 @@
                             <div
                                 class="text-xs font-medium tracking-wider text-primary/40 uppercase"
                             >
-                                Teléfono
+                                WhatsApp o teléfono
                             </div>
                             <a
-                                href="tel:+5493472526924"
+                                href={whatsappVentas}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                data-whatsapp="contacto"
                                 class="mt-1 block text-lg font-light text-primary/90 hover:text-accent transition-colors"
                             >
                                 +54 9 3472 52 6924
+                            </a>
+                            <a
+                                href="tel:+5493472526924"
+                                class="mt-1 inline-block text-sm font-light text-primary/50 hover:text-accent transition-colors"
+                            >
+                                o llamanos
                             </a>
                         </div>
                     </div>
@@ -147,7 +158,8 @@
                 data-aos="fade-left"
                 data-aos-delay="200"
             >
-                <form id="contact-form" class="space-y-6">
+                <!-- method="post": si el script no carga, los datos no quedan en la URL -->
+                <form id="contact-form" method="post" class="space-y-6">
                     <input type="hidden" name="ab_variant" id="ab_variant_input" value="Variante A (Con Precios)" />
                     <div class="relative group">
                         <input
@@ -289,9 +301,21 @@
                     <!-- Form Message Container -->
                     <div
                         id="form-message"
+                        role="status"
+                        aria-live="polite"
                         class="hidden mt-4 text-center text-sm font-medium transition-all duration-300"
                     >
                     </div>
+                    <p class="text-center text-sm font-light text-primary/50">
+                        ¿Preferís WhatsApp?
+                        <a
+                            href={whatsappVentas}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-whatsapp="formulario"
+                            class="font-medium text-accent underline underline-offset-4 decoration-accent/30 hover:decoration-accent"
+                        >Escribinos por WhatsApp</a>
+                    </p>
                 </form>
             </div>
         </div>
@@ -300,124 +324,68 @@
     <!-- Script funcional -->
     <script>
         import emailjs from "@emailjs/browser";
+        import { track } from "@vercel/analytics";
 
-        document.addEventListener("DOMContentLoaded", () => {
-            const form = document.getElementById(
-                "contact-form",
-            ) as HTMLFormElement | null;
-            const subjectSelect = document.getElementById(
-                "subject",
-            ) as HTMLSelectElement | null;
+        type Fbq = (...args: unknown[]) => void;
+
+        // Motivos comerciales: muestran el campo Empresa y cuentan como Lead.
+        const MOTIVOS_COMERCIALES = ["contratar-plan", "consulta-planes"];
+
+        function initContactForm() {
+            const form = document.getElementById("contact-form") as HTMLFormElement | null;
+            if (!form) return;
+
+            const subjectSelect = document.getElementById("subject") as HTMLSelectElement | null;
             const companyField = document.getElementById("company-field");
-            const companyInput = document.getElementById(
-                "company",
-            ) as HTMLInputElement | null;
-            const submitButton = document.getElementById(
-                "submit-button",
-            ) as HTMLButtonElement | null;
+            const companyInput = document.getElementById("company") as HTMLInputElement | null;
+            const messageInput = document.getElementById("message") as HTMLTextAreaElement | null;
+            const submitButton = document.getElementById("submit-button") as HTMLButtonElement | null;
             const buttonText = document.getElementById("button-text");
             const buttonSpinner = document.getElementById("button-spinner");
             const formMessage = document.getElementById("form-message");
+            const variantInput = document.getElementById("ab_variant_input") as HTMLInputElement | null;
 
-            emailjs.init({
-                publicKey: "eFPWngjeXPb2n3PuI",
-            });
+            emailjs.init({ publicKey: "eFPWngjeXPb2n3PuI" });
 
-            function selectPlan(planName: string, capacity?: string) {
-                if (!subjectSelect) return;
-                subjectSelect.value = "contratar-plan";
-                toggleCompanyField();
-
-                const messageInput = document.getElementById("message") as HTMLTextAreaElement | null;
-                const companyEl = document.getElementById("company") as HTMLInputElement | null;
-
-                if (messageInput) {
-                    if (planName.toLowerCase().includes("enterprise") || planName.toLowerCase().includes("api")) {
-                        messageInput.value = `Hola, estamos interesados en una solución personalizada Enterprise / API para nuestra organización. Nos gustaría coordinar una demo o llamada.`;
-                    } else {
-                        const capText = capacity ? ` (${capacity} consultas/mes)` : "";
-                        messageInput.value = `Hola, nos interesa contratar el Plan ${planName}${capText} para nuestra empresa. Quisiera coordinar la activación y facturación.`;
-                    }
-                }
-
-                if (companyEl) {
-                    setTimeout(() => {
-                        companyEl.focus();
-                    }, 300);
-                }
-            }
-
-            // Click listener for plan buttons with data-plan
-            document.querySelectorAll(".plan-trigger-btn").forEach((btn) => {
-                btn.addEventListener("click", (e) => {
-                    const target = e.currentTarget as HTMLElement;
-                    const plan = target.getAttribute("data-plan") || "";
-                    const cap = target.getAttribute("data-plan-capacity") || "";
-                    if (plan) {
-                        selectPlan(plan, cap);
-                    }
-                });
-            });
-
-            // Pre-select if URL has param or hash (e.g., /#contacto?plan=pyme or ?plan=pyme)
-            const urlParams = new URLSearchParams(window.location.search);
-            let planParam = urlParams.get("plan");
-            if (!planParam && window.location.hash.includes("plan=")) {
-                const hashParts = window.location.hash.split("plan=");
-                if (hashParts[1]) planParam = hashParts[1].split("&")[0];
-            }
-
-            if (planParam) {
-                const formattedPlan = planParam.charAt(0).toUpperCase() + planParam.slice(1);
-                selectPlan(formattedPlan);
-            }
-
-            toggleCompanyField();
-
-            form?.addEventListener("submit", (e) => {
+            // El envío se conecta antes que todo lo demás: si algo de abajo falla,
+            // el formulario sigue funcionando.
+            form.addEventListener("submit", (e) => {
                 e.preventDefault();
+                if (!submitButton || !buttonText || !buttonSpinner || !formMessage) return;
 
-                if (
-                    !submitButton ||
-                    !buttonText ||
-                    !buttonSpinner ||
-                    !formMessage
-                )
-                    return;
-
-                // Loading state
                 submitButton.disabled = true;
                 buttonText.classList.add("hidden");
                 buttonSpinner.classList.remove("hidden");
                 buttonSpinner.classList.add("flex");
-                formMessage.classList.add("hidden");
+                formMessage.className = "hidden mt-4 text-center text-sm font-medium";
                 formMessage.textContent = "";
-                formMessage.className =
-                    "hidden mt-4 text-center text-sm font-medium";
 
                 const subject = subjectSelect?.value ?? "";
+                const variant = variantInput?.value ?? "";
 
                 emailjs
                     .sendForm("service_5oar7hb", "template_y6ezqlm", form)
                     .then(() => {
+                        try {
+                            track("contact_submit", { subject, variant });
+                        } catch {
+                            // Analytics no debe romper el envío
+                        }
                         // Píxel de Meta: solo las consultas comerciales cuentan como Lead
-                        const fbq = (window as { fbq?: (...args: unknown[]) => void }).fbq;
-                        if (subject === "contratar-plan" || subject === "consulta-planes") {
-                            fbq?.("track", "Lead", { content_name: subject });
+                        if (MOTIVOS_COMERCIALES.includes(subject)) {
+                            (window as { fbq?: Fbq }).fbq?.("track", "Lead", { content_name: subject });
                         }
                         form.reset();
                         toggleCompanyField();
                         formMessage.textContent =
-                            "¡Mensaje enviado correctamente! Nos pondremos en contacto a la brevedad.";
-                        formMessage.classList.remove("hidden");
-                        formMessage.classList.add("text-emerald-400");
+                            "¡Mensaje enviado! Te respondemos a la brevedad.";
+                        formMessage.className = "mt-4 text-center text-sm font-medium text-accent";
                     })
                     .catch((error) => {
-                        console.error("FAILED...", error);
+                        console.error("Error al enviar el formulario de contacto", error);
                         formMessage.textContent =
-                            "Ocurrió un error al enviar el mensaje. Por favor, intentá nuevamente más tarde.";
-                        formMessage.classList.remove("hidden");
-                        formMessage.classList.add("text-red-400");
+                            "No pudimos enviar el mensaje. Probá de nuevo o escribinos por WhatsApp.";
+                        formMessage.className = "mt-4 text-center text-sm font-medium text-red-500";
                     })
                     .finally(() => {
                         submitButton.disabled = false;
@@ -426,6 +394,71 @@
                         buttonSpinner.classList.remove("flex");
                     });
             });
-        });
+
+            function toggleCompanyField() {
+                const esComercial = MOTIVOS_COMERCIALES.includes(subjectSelect?.value ?? "");
+                companyField?.classList.toggle("hidden", !esComercial);
+                if (!esComercial && companyInput) companyInput.value = "";
+            }
+
+            function selectPlan(planName: string, capacity?: string) {
+                if (!subjectSelect) return;
+                subjectSelect.value = "contratar-plan";
+                toggleCompanyField();
+
+                if (messageInput) {
+                    const plan = planName.toLowerCase();
+                    if (plan.includes("enterprise") || plan.includes("api")) {
+                        messageInput.value =
+                            "Hola, estamos interesados en una solución personalizada Enterprise / API para nuestra organización. Nos gustaría coordinar una demo o llamada.";
+                    } else {
+                        const capText = capacity ? ` (${capacity} consultas/mes)` : "";
+                        messageInput.value = `Hola, nos interesa contratar el Plan ${planName}${capText} para nuestra empresa. Quisiera coordinar la activación y facturación.`;
+                    }
+                }
+
+                setTimeout(() => companyInput?.focus({ preventScroll: true }), 300);
+            }
+
+            subjectSelect?.addEventListener("change", toggleCompanyField);
+
+            document.querySelectorAll<HTMLElement>(".plan-trigger-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const plan = btn.getAttribute("data-plan") || "";
+                    const cap = btn.getAttribute("data-plan-capacity") || "";
+                    if (plan) selectPlan(plan, cap);
+                });
+            });
+
+            // Preselección por URL: ?plan=pyme o /#contacto?plan=pyme
+            let planParam = new URLSearchParams(window.location.search).get("plan");
+            if (!planParam && window.location.hash.includes("plan=")) {
+                planParam = window.location.hash.split("plan=")[1]?.split("&")[0] ?? null;
+            }
+            if (planParam) {
+                selectPlan(planParam.charAt(0).toUpperCase() + planParam.slice(1));
+            }
+
+            toggleCompanyField();
+
+            // WhatsApp como canal alternativo de ventas
+            document.querySelectorAll<HTMLAnchorElement>("a[data-whatsapp]").forEach((link) => {
+                link.addEventListener("click", () => {
+                    const origen = link.dataset.whatsapp || "contacto";
+                    try {
+                        track("whatsapp_click", { origen });
+                    } catch {
+                        // Analytics no debe romper el click
+                    }
+                    (window as { fbq?: Fbq }).fbq?.("track", "Contact", { content_name: `whatsapp_${origen}` });
+                });
+            });
+        }
+
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", initContactForm);
+        } else {
+            initContactForm();
+        }
     </script>
 </section>
